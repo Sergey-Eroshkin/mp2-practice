@@ -64,35 +64,46 @@ TEST(ArithmeticExpression, cant_end_with_any_operation) {
 
 TEST(ArithmeticExpression, can_get_postfix_form) {
 	ArithmeticExpression ae("a + b");
-	EXPECT_NO_THROW(ae.GetPostfixForm());
+	EXPECT_NO_THROW(ae.getPostfixForm());
 }
 TEST(ArithmeticExpression, correct_postfix_form_on_simple_expression) {
 	ArithmeticExpression ae("a - b");
-	EXPECT_EQ(ae.GetPostfixForm(), "ab-");
+	EXPECT_EQ(ae.getPostfixForm(), "ab-");
 }
 TEST(ArithmeticExpression, correct_postfix_form_on_expression_with_brackets) {
 	ArithmeticExpression ae("(a - b) + (c / d)");
-	EXPECT_EQ(ae.GetPostfixForm(), "ab-cd/+");
+	EXPECT_EQ(ae.getPostfixForm(), "ab-cd/+");
 }
 
 TEST(ArithmeticExpression, correct_postfix_form_on_expression_with_unary_minus_in_the_beggining) {
 	ArithmeticExpression ae("-a - b");
-	EXPECT_EQ(ae.GetPostfixForm(), "a-b-");
+	EXPECT_EQ(ae.getPostfixForm(), "a-b-");
 }
 
 TEST(ArithmeticExpression, correct_postfix_form_on_expression_with_unary_minus_in_the_middle) {
 	ArithmeticExpression ae("a + b / (-c * d)");
-	EXPECT_EQ(ae.GetPostfixForm(), "ab0cd*-/+");
+	EXPECT_EQ(ae.getPostfixForm(), "ab0cd*-/+");
 }
 
 TEST(ArithmeticExpression, correct_postfix_form_multiplication_early_then_addition) {
 	ArithmeticExpression ae("a + b * c");
-	EXPECT_EQ(ae.GetPostfixForm(), "abc*+");
+	EXPECT_EQ(ae.getPostfixForm(), "abc*+");
 }
 
 TEST(ArithmeticExpression, correct_postfix_form_of_complicated_expression) {
 	ArithmeticExpression ae("(a * b + c) - (a / (f - g)) - ((a + b) * c)");
-	EXPECT_EQ(ae.GetPostfixForm(), "ab*c+afg-/-ab+c*-");
+	EXPECT_EQ(ae.getPostfixForm(), "ab*c+afg-/-ab+c*-");
+}
+
+TEST(ArithmeticExpression, can_get_unique_operands) {
+	ArithmeticExpression ae("(a * b + c) - (a / (f - g)) - ((a + b) * c)");
+	EXPECT_NO_THROW(ae.getUniqueOperands());
+}
+
+TEST(ArithmeticExpression, operands_truly_unique) {
+	ArithmeticExpression ae("(a * b + c) - (a / (f - g)) - ((a + b) * c)");
+	vector<char> op = {'a', 'b', 'c', 'f', 'g'};
+	EXPECT_EQ(ae.getUniqueOperands(), op);
 }
 
 TEST(ArithmeticExpression, can_compute_on_correct_data) {

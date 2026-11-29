@@ -9,7 +9,7 @@ using namespace std;
 const int MAX_STACK_SIZE = 100000000;
 
 template<typename T>
-class TStack {  // ==
+class TStack {
 protected:
 	size_t sz;
 	int top_idx;
@@ -89,7 +89,7 @@ public:
 		for (int i = 0; i < sz; i++) {
 			if (pMem[i] != s.pMem[i]) return false;
 		}
-		return false;
+		return true;
 	}
 
 	bool operator!=(const TStack& s) const {

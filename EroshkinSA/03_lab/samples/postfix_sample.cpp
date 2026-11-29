@@ -12,25 +12,13 @@ int main()
         getline(cin, s);
         ArithmeticExpression one(s);
         cout << "Original expression: " << s << '\n';
-        cout << "Postfix form: " << one.GetPostfixForm() << '\n';
-        //one.GetValues();
-        vector<pair<char, double>> values;
-        for (int i = 0; i < s.size(); i++) {
-            if (s[i] >= 'a' && s[i] <= 'z') {            // get unique operands  in main   get value
-                bool f = 0;
-                for (int j = 0; j < values.size(); j++) {
-                    if (values[j].first == s[i]) {
-                        f = 1;
-                        break;
-                    }
-                }
-                if (!f) {
-                    double tmp;
-                    cout << "Insert value of " << s[i] << ": ";
-                    cin >> tmp;
-                    values.push_back({ s[i], tmp });
-                }
-            }
+        cout << "Postfix form: " << one.getPostfixForm() << '\n';
+        vector<char> ops = one.getUniqueOperands();
+        vector<pair<char, double>> values(ops.size());
+        for (int i = 0; i < ops.size(); i++) {
+            values[i].first = ops[i];
+            cout << "Insert value of " << ops[i] << ": ";
+            cin >> values[i].second;
         }
         cout << s << " = " << one.compute(values) << endl;
     }

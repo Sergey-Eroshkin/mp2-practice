@@ -22,13 +22,7 @@ TEST(TStack, copied_stack_is_equal_to_source) {
 	TStack<int> st(3);
 	st.push(1); st.push(3); st.push(7);
 	TStack<int> st1(st);
-	for (int i = 0; i < 3; i++) {
-		EXPECT_NO_THROW(st.top());
-		EXPECT_NO_THROW(st1.top());
-		EXPECT_EQ(st1.top(), st.top());
-		st1.pop();
-		st.pop();
-	}
+	EXPECT_EQ(st, st1);
 }
 
 TEST(TStack, copied_stack_has_its_own_memory) {
@@ -36,7 +30,7 @@ TEST(TStack, copied_stack_has_its_own_memory) {
 	TStack<int> st1(st);
 	st1.push(5);
 	st.push(8);
-	EXPECT_EQ(st1.top(), 5);
+	EXPECT_NE(st1, st);
 }
 
 TEST(TStack, can_get_top_element) {
@@ -100,4 +94,26 @@ TEST(TStack, regular_stack_isnt_full) {
 	TStack<int> st(3);
 	st.push(1); st.push(2);
 	EXPECT_FALSE(st.isFull());
+}
+
+TEST(TStack, equal_stacks_is_equal) {
+	TStack<int> st(3);
+	st.push(1); st.push(2); st.push(16);
+	TStack<int> st1(3);
+	st1.push(1); st1.push(2); st1.push(16);
+	EXPECT_EQ(st, st1);
+}
+
+TEST(TStack, stacks_with_different_sizes_are_unequal) {
+	TStack<int> st(5);
+	TStack<int> st1(3);
+	EXPECT_NE(st, st1);
+}
+
+TEST(TStack, unequal_stacks_is_unequal) {
+	TStack<int> st(3);
+	st.push(1); st.push(2); st.push(16);
+	TStack<int> st1(3);
+	st1.push(1); st1.push(2); st1.push(18);
+	EXPECT_NE(st, st1);
 }
