@@ -6,7 +6,7 @@ using namespace std;
 
 int main()
 {
-    try {
+    /*try {
         string s;
         cout << "Insert expression: ";
         getline(cin, s);
@@ -24,6 +24,8 @@ int main()
     }
     catch (exception e) {
         cout << e.what() << endl;
-    }
+    }*/
+    ArithmeticExpression ae("(a1 * b_5 + 0.5) - (a / (12.25 - AA)) - ((a + b) * c)");
+
     return 0;
 }

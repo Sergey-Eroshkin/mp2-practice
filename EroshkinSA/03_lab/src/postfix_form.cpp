@@ -1,11 +1,11 @@
 #include "postfix_form.h"
-
-bool ArithmeticExpression::isOperation(char x) const {
-	return (x == '+' || x == '-' || x == '/' || x == '*');
+ 
+bool ArithmeticExpression::isOperation(Token* t) const {
+	return t->type == operation;
 }
 
-bool ArithmeticExpression::isOperand(char x) const {
-	return (x >= 'a' && x <= 'z');
+bool ArithmeticExpression::isOperand(Token* t) const {
+	return t->type == variable || t->type == constant;
 }
 
 bool ArithmeticExpression::correctness(const std::string& s) const {
@@ -18,20 +18,22 @@ bool ArithmeticExpression::correctness(const std::string& s) const {
 		}
 	}
 	if (!braces.isEmpty()) return false;
-	if (isOperation(s[0]) && s[0] != '-') return false;
-	if (isOperation(s[s.size() - 1])) return false;
-	for (int i = 0; i < s.size() - 1; i++) {
-	if (s[i] == ')' && s[i + 1] == '(') return false;
-		if (isOperand(s[i]) && s[i + 1] == '(') return false;
-		if (s[i] == ')' && isOperand(s[i + 1])) return false;
-		if (isOperation(s[i]) && isOperation(s[i + 1])) return false;
-		if (s[i] == '(' &&
-			(isOperation(s[i + 1]) && s[i + 1] != '-' || s[i + 1] == ')'))
-			return false;
-		if (isOperand(s[i]) && isOperand(s[i + 1])) return false;
-		if (isOperation(s[i]) && s[i + 1] == ')') return false;
-	}
-	return true;
+	vector<Token*> tmp;
+	parse(s, tmp);
+	if (isOperation(tmp[0]) && tmp[0]->data != "-") return false;
+		if (isOperation(tmp[tmp.size() - 1])) return false;
+		for (int i = 0; i < tmp.size() - 1; i++) {
+		if (tmp[i]->type == rightp && tmp[i + 1]->type == leftp) return false;
+			if (isOperand(tmp[i]) && tmp[i + 1]->type == leftp) return false;
+			if (tmp[i]->type == rightp && isOperand(tmp[i + 1])) return false;
+			if (isOperation(tmp[i]) && isOperation(tmp[i + 1])) return false;
+			if (tmp[i]->type == leftp &&
+				(isOperation(tmp[i + 1]) && tmp[i + 1]->data != "-" || tmp[i + 1]->type == rightp))
+				return false;
+			if (isOperand(tmp[i]) && isOperand(tmp[i + 1])) return false;
+			if (isOperation(tmp[i]) && tmp[i + 1]->type == rightp) return false;
+		}
+		return true;
 }
 
 ArithmeticExpression::ArithmeticExpression(const std::string& exp) : expression(exp) {
@@ -39,114 +41,124 @@ ArithmeticExpression::ArithmeticExpression(const std::string& exp) : expression(
 	for (char x : exp) if (x != ' ') compressed += x;
 	if (!correctness(compressed))
 		throw invalid_argument("Incorrect arithmetic expression!");
-	TStack<char> op(compressed.size());
+	vector<Token*> tmp;
+	parse(compressed, tmp);
+	TStack<Token*> op(tmp.size());
 	int i = 0;
-	while (i < compressed.size()) {
-		if (compressed[i] == ' ') continue;
-		if (compressed[i] == '(' && i + 1 < compressed.size() &&
-			compressed[i + 1] == '-') {
-			op.push('(');
-			postfix_form += '0';   // ...(-...) case
-			op.push('-');
+	while (i < tmp.size()) {
+		if (tmp[i]->type == leftp && i + 1 < tmp.size() &&
+			isOperation(tmp[i + 1]) && tmp[i + 1]->data == "-") {
+			op.push(tmp[i]);
+			TokenConstant* zero = new TokenConstant;
+			postfix_form.push_back(zero);
+			op.push(tmp[i + 1]);
 			i += 2;
 			continue;
 		}
-		if (compressed[i] >= 'a' && compressed[i] <= 'z') {
-			postfix_form += compressed[i];
+
+		if (isOperand(tmp[i])) {
+			postfix_form.push_back(tmp[i]);
 		}
 		else {
-			if (compressed[i] == ')') {
-				while (!op.isEmpty() && op.top() != '(') {
-					postfix_form += op.top();
+			if (tmp[i]->type == rightp) {
+				while (!op.isEmpty() && op.top()->type != leftp) {
+					postfix_form.push_back(op.top());
 					op.pop();
 				}
-				assert(op.isEmpty() || (!op.isEmpty() && op.top() == '('));
 				if (!op.isEmpty()) op.pop();
 			}
-			if (compressed[i] == '(') op.push(compressed[i]);
-			if (compressed[i] == '/' || compressed[i] == '*') {
-				while (!op.isEmpty() &&
-					(op.top() == '*' || op.top() == '/')) {
-					postfix_form += op.top();
+
+			if (tmp[i]->type == leftp) op.push(tmp[i]);
+			
+			if (isOperation(tmp[i]) &&
+				static_cast<TokenOperation*>(tmp[i])->priority == 2) {
+				while (!op.isEmpty() && isOperation(op.top()) &&
+					static_cast<TokenOperation*>(op.top())->priority == 2) {
+					postfix_form.push_back(op.top());
 					op.pop();
 				}
-				op.push(compressed[i]);
+				op.push(tmp[i]);
 			}
-			if (compressed[i] == '+' || compressed[i] == '-') {
-				while (!op.isEmpty() &&
-					(op.top() == '*' || op.top() == '/' ||
-					 op.top() == '+' || op.top() == '-')) {
-					postfix_form += op.top();
+
+			if (isOperation(tmp[i]) &&
+				static_cast<TokenOperation*>(tmp[i])->priority == 1) {
+				while (!op.isEmpty() && isOperation(op.top()) &&
+					static_cast<TokenOperation*>(op.top())->priority >= 1) {
+					postfix_form.push_back(op.top());
 					op.pop();
 				}
-				op.push(compressed[i]);
+				op.push(tmp[i]);
 			}
 		}
 		i++;
 	}
 	while (!op.isEmpty()) {
-		postfix_form += op.top();
+		postfix_form.push_back(op.top());
 		op.pop();
 	}
+
+	for (int i = 0; i < postfix_form.size(); i++) cout << *postfix_form[i] << endl;
 }
 
-double ArithmeticExpression::compute(const vector<pair<char, double>>& value) const {
+double ArithmeticExpression::compute() const {
 	TStack<double> ans(postfix_form.size());
 	for (int i = 0; i < postfix_form.size(); i++) {
-		if (postfix_form[i] == '0') ans.push(0);
-		else if (postfix_form[i] >= 'a' && postfix_form[i] <= 'z') {
-			for (pair<char, double> p : value) {
-				if (p.first == postfix_form[i]) ans.push(p.second);
-			}
-		}
+		if (postfix_form[i]->type == constant)
+			ans.push(stod(static_cast<TokenConstant*>(postfix_form[i])->data));
+		else if (postfix_form[i]->type == variable)
+			ans.push(static_cast<TokenVariable*>(postfix_form[i])->value);
 		else {
 			double op1, op2;
 			op1 = ans.top(); ans.pop();
-			if (ans.isEmpty() && postfix_form[i] == '-') {
-				ans.push(-op1);   // - in the beggining of the expression
+			if (ans.isEmpty() && isOperation(postfix_form[i]) &&
+				postfix_form[i]->data == "-") {
+				ans.push(-op1);
 				continue;
 			}
 			op2 = ans.top(); ans.pop();
-			ans.push(execute(op1, op2, postfix_form[i]));
+			ans.push(execute(op1, op2,
+				static_cast<TokenOperation*>(postfix_form[i])));
 		}
 	}
 	return ans.top();
 }
 
-const string& ArithmeticExpression::getPostfixForm() const noexcept {
+const vector<Token*>& ArithmeticExpression::getPostfixForm() const noexcept {
 	return postfix_form;
 }
 
-const vector<char>& ArithmeticExpression::getUniqueOperands() {
-	if (!operands.empty()) return operands;
+const vector<TokenVariable*>& ArithmeticExpression::getUniqueOperands() {
+	if (!vars.empty()) return vars;
 	for (int i = 0; i < postfix_form.size(); i++) {
-		if (isOperand(postfix_form[i])) {
+		if (postfix_form[i]->type == variable) {
 			bool f = 0;
-			for (int j = 0; j < operands.size(); j++) {
-				if (operands[j] == postfix_form[i]) f = 1;
+			for (int j = 0; j < vars.size(); j++) {
+				if (vars[j]->data == postfix_form[i]->data) f = 1;
 			}
-			if (!f) operands.push_back(postfix_form[i]);
+			if (!f)
+				vars.push_back(static_cast<TokenVariable*>(postfix_form[i]));
 		}
 	}
-	return operands;
+	return vars;
 }
 
-double ArithmeticExpression::execute(char op1, char op2, char operation) const {
+double ArithmeticExpression::execute(double a, double b, TokenOperation* op)
+const {
 	double res = 0.0;
-	switch (operation) {
+	switch (op->data[0]) {
 	case '+':
-		res = op2 + op1;
+		res = b + a;
 		break;
 	case '-':
-		res = op2 - op1;
+		res = b - a;
 		break;
 	case '/':
-		if (op1 == 0.0)
+		if (a == 0.0)
 			throw invalid_argument("Division by zero!");
-		res = op2 / op1;
+		res = b / a;
 		break;
 	case '*':
-		res = op2 * op1;
+		res = b * a;
 		break;
 	}
 	return res;

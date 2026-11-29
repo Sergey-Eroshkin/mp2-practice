@@ -6,21 +6,22 @@
 #include <set>
 #include <map>
 #include "stack.h"
-
+#include "tokens.h"
 
 class ArithmeticExpression {
-	std::string expression, postfix_form = "";
-	vector<char> operands;
-	
-	bool isOperation(char) const;
-	bool isOperand(char) const;
+	std::string expression;
+	vector<Token*> postfix_form;
+	vector<TokenVariable*> vars;
+
+	bool isOperation(Token*) const;
+	bool isOperand(Token*) const;
 	bool correctness(const std::string&) const;
-	double execute(char, char, char) const;
+	double execute(double, double, TokenOperation*) const;
 public:
 	ArithmeticExpression(const std::string&);
-	double compute(const vector<pair<char, double>>&) const;
-	const vector<char>& getUniqueOperands();
-	const std::string& getPostfixForm() const noexcept;
+	double compute() const;
+	const vector<TokenVariable*>& getUniqueOperands();
+	const vector<Token*>& getPostfixForm() const noexcept;
 };
 
 #endif
