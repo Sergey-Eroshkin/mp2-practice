@@ -3,7 +3,7 @@
 
 using namespace std;
 
-void parse(const std::string& s, vector<Token*>& v) {              // разбить на несколько функций (как?...)
+void parse(const std::string& s, vector<Token*>& v) {              // Г°Г Г§ГЎГЁГІГј Г­Г  Г­ГҐГ±ГЄГ®Г«ГјГЄГ® ГґГіГ­ГЄГ¶ГЁГ© (ГЄГ ГЄ?...)
 	std::string tmp = "";
 	for (int i = 0; i < s.size();) {
 		if (s[i] == '(') {
@@ -31,7 +31,7 @@ void parse(const std::string& s, vector<Token*>& v) {              // разбить на
 				i++;
 			}
 			bool f = 0, err = 0;
-			for (int i = 0; i < tmp.size(); i++) {       // чекер на валидность константы
+			for (int i = 0; i < tmp.size(); i++) {       // Г·ГҐГЄГҐГ° Г­Г  ГўГ Г«ГЁГ¤Г­Г®Г±ГІГј ГЄГ®Г­Г±ГІГ Г­ГІГ»
 				if (s[i] == '.') {
 					if (f) {
 						err = 1;
@@ -50,9 +50,9 @@ void parse(const std::string& s, vector<Token*>& v) {              // разбить на
 				}
 			}
 			if (err) {
-				for (int i = 0; i < v.size(); i++) delete v[i];  // ??? создание "обёртки" - класса
-				                                                 // хранилки вектора указов на токены,
-				                                                 // которая будет удаляться своим деструктором
+				for (int i = 0; i < v.size(); i++) delete v[i];  // ??? Г±Г®Г§Г¤Г Г­ГЁГҐ "Г®ГЎВёГ°ГІГЄГЁ" - ГЄГ«Г Г±Г±Г    YES!!!!!
+				                                                 // ГµГ°Г Г­ГЁГ«ГЄГЁ ГўГҐГЄГІГ®Г°Г  ГіГЄГ Г§Г®Гў Г­Г  ГІГ®ГЄГҐГ­Г»,
+				                                                 // ГЄГ®ГІГ®Г°Г Гї ГЎГіГ¤ГҐГІ ГіГ¤Г Г«ГїГІГјГ±Гї Г±ГўГ®ГЁГ¬ Г¤ГҐГ±ГІГ°ГіГЄГІГ®Г°Г®Г¬
 
 			}
 			v.push_back(new TokenConstant(tmp));
