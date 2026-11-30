@@ -15,7 +15,7 @@ class ArithmeticExpression {
 	bool isOperation(char) const;
 	bool isOperand(char) const;
 	bool correctness(const std::string&) const;
-	double execute(char, char, char) const;
+	double execute(double, double, char) const;
 public:
 	ArithmeticExpression(const std::string&);
 	double compute(const vector<pair<char, double>>&) const;

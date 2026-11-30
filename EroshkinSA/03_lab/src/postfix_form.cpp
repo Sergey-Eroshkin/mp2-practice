@@ -5,7 +5,7 @@ bool ArithmeticExpression::isOperation(char x) const {
 }
 
 bool ArithmeticExpression::isOperand(char x) const {
-	return (x >= 'a' && x <= 'z');
+	return (x >= 'a' && x <= 'z') || (x >= 'A' && x <= 'Z');
 }
 
 bool ArithmeticExpression::correctness(const std::string& s) const {
@@ -51,7 +51,7 @@ ArithmeticExpression::ArithmeticExpression(const std::string& exp) : expression(
 			i += 2;
 			continue;
 		}
-		if (compressed[i] >= 'a' && compressed[i] <= 'z') {
+		if (isOperand(compressed[i])) {
 			postfix_form += compressed[i];
 		}
 		else {
@@ -94,7 +94,7 @@ double ArithmeticExpression::compute(const vector<pair<char, double>>& value) co
 	TStack<double> ans(postfix_form.size());
 	for (int i = 0; i < postfix_form.size(); i++) {
 		if (postfix_form[i] == '0') ans.push(0);
-		else if (postfix_form[i] >= 'a' && postfix_form[i] <= 'z') {
+		else if (isOperand(postfix_form[i])) {
 			for (pair<char, double> p : value) {
 				if (p.first == postfix_form[i]) ans.push(p.second);
 			}
@@ -131,7 +131,7 @@ const vector<char>& ArithmeticExpression::getUniqueOperands() {
 	return operands;
 }
 
-double ArithmeticExpression::execute(char op1, char op2, char operation) const {
+double ArithmeticExpression::execute(double op1, double op2, char operation) const {
 	double res = 0.0;
 	switch (operation) {
 	case '+':
