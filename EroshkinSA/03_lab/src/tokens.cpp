@@ -3,7 +3,7 @@
 
 using namespace std;
 
-void parse(const std::string& s, vector<Token*>& v) {
+void parse(const std::string& s, vector<Token*>& v) {              // разбить на несколько функций (как?...)
 	std::string tmp = "";
 	for (int i = 0; i < s.size();) {
 		if (s[i] == '(') {
