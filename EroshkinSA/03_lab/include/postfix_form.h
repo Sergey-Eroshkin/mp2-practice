@@ -20,9 +20,10 @@ class ArithmeticExpression {
 	void pushOperation(Token*, TStack<Token*>&);
 public:
 	ArithmeticExpression(const std::string&);
-	double compute() const;
+	double compute(vector<TokenVariable*>&) const;
 	const vector<TokenVariable*>& getUniqueOperands();
-	const vector<Token*>& getPostfixForm() const noexcept;
+	void getUniqueOperandsAsStrings(vector<string>&);
+	const string getPostfixForm() const noexcept;
 	~ArithmeticExpression();
 };
 

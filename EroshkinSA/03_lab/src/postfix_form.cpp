@@ -98,16 +98,21 @@ ArithmeticExpression::ArithmeticExpression(const std::string& exp) :
 		postfix_form.push_back(op.top());
 		op.pop();
 	}
-	//for (int i = 0; i < postfix_form.size(); i++) cout << *postfix_form[i] << endl;
 }
 
-double ArithmeticExpression::compute() const {
+double ArithmeticExpression::compute(vector<TokenVariable*>& values) const {
 	TStack<double> ans(postfix_form.size());
 	for (int i = 0; i < postfix_form.size(); i++) {
 		if (postfix_form[i]->type == constant)
 			ans.push(stod(static_cast<TokenConstant*>(postfix_form[i])->data));
-		else if (postfix_form[i]->type == variable)
-			ans.push(static_cast<TokenVariable*>(postfix_form[i])->value);
+		else if (postfix_form[i]->type == variable) {
+			for (int j = 0; j < values.size(); j++) {
+				if (values[j]->data == postfix_form[i]->data) {
+					ans.push(values[j]->value);
+					break;
+				}
+			}
+		}
 		else {
 			double op1, op2;
 			op1 = ans.top(); ans.pop();
@@ -124,8 +129,10 @@ double ArithmeticExpression::compute() const {
 	return ans.top();
 }
 
-const vector<Token*>& ArithmeticExpression::getPostfixForm() const noexcept {
-	return postfix_form;
+const string ArithmeticExpression::getPostfixForm() const noexcept {
+	string s = "";
+	for (int i = 0; i < postfix_form.size(); i++) s += postfix_form[i]->data;
+	return s;                                           
 }
 
 const vector<TokenVariable*>& ArithmeticExpression::getUniqueOperands() {
@@ -141,6 +148,14 @@ const vector<TokenVariable*>& ArithmeticExpression::getUniqueOperands() {
 		}
 	}
 	return vars;
+}
+
+void ArithmeticExpression::getUniqueOperandsAsStrings(vector<string>& v){
+	getUniqueOperands();
+	for (int i = 0; i < vars.size(); i++) {
+		cout << vars[i]->data << endl;
+		v.push_back(vars[i]->data);
+	}
 }
 
 double ArithmeticExpression::execute(double a, double b, TokenOperation* op)

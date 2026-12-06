@@ -6,26 +6,24 @@ using namespace std;
 
 int main()
 {
-    /*try {
+    try {
         string s;
         cout << "Insert expression: ";
         getline(cin, s);
-        ArithmeticExpression one(s);
+        ArithmeticExpression ae(s);
         cout << "Original expression: " << s << '\n';
-        cout << "Postfix form: " << one.getPostfixForm() << '\n';
-        vector<char> ops = one.getUniqueOperands();
-        vector<pair<char, double>> values(ops.size());
-        for (int i = 0; i < ops.size(); i++) {
-            values[i].first = ops[i];
-            cout << "Insert value of " << ops[i] << ": ";
-            cin >> values[i].second;
+        cout << "Postfix form: " << ae.getPostfixForm() << '\n';
+        vector<TokenVariable*> values = ae.getUniqueOperands();
+        for (int i = 0; i < values.size(); i++) {
+            cout << "Insert value of " << values[i]->data << ": ";
+            cin >> values[i]->value;
         }
-        cout << s << " = " << one.compute(values) << endl;
+        cout << s << " = " << ae.compute(values) << endl;
     }
     catch (exception e) {
         cout << e.what() << endl;
-    }*/
-    ArithmeticExpression ae("(a1 * b_5 + 0.5) - (a / (12.25 - AA)) - ((a + b) * c)");
+    }
+    //ArithmeticExpression ae("a - b");
     //string s = "(a1 * b_5 + 0.5) - (a / (12.25 - AA)) - ((a + b) * c)";
     return 0;
 }

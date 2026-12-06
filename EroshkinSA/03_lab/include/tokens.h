@@ -40,6 +40,13 @@ struct TokenVariable : public Token {
 			throw invalid_argument("incorrect name for variable");
 		type = variable;
 	}
+	explicit TokenVariable(const std::string& s, double val) : Token(s), value(val) {
+		if (!((s[0] >= 'a' && s[0] <= 'z') || (s[0] >= 'A' && s[0] <= 'Z')
+			|| s[0] == '_'))
+			throw invalid_argument("incorrect name for variable");
+		type = variable;
+	}
+
 	void Input() {
 		cout << "Insert value of " << data << ": ";
 		cin >> value;
