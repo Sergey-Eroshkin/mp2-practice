@@ -3,75 +3,69 @@
 
 using namespace std;
 
-void parse(const std::string& s, vector<Token*>& v) {              // ðàçáèòü íà íåñêîëüêî ôóíêöèé (êàê?...)
-	std::string tmp = "";
-	for (int i = 0; i < s.size();) {
-		if (s[i] == '(') {
-			tmp += s[i];
-			v.push_back(new TokenLeftParenthesis(tmp));
-			tmp = "";
-			i++;
-		}
-		else if (s[i] == ')') {
-			tmp += s[i];
-			v.push_back(new TokenRightParenthesis(tmp));
-			tmp = "";
-			i++;
-		}
-		else if (s[i] == '-' || s[i] == '+' || s[i] == '*' || s[i] == '/') {
-			tmp += s[i];
-			v.push_back(new TokenOperation(tmp));
-			tmp = "";
-			i++;
-		}
-		else if (s[i] >= '0' && s[i] <= '9') {
-			while ((i < s.size()) && ((s[i] >= '0' && s[i] <= '9')
-				|| (s[i] == '.'))) {
-				tmp += s[i];
-				i++;
-			}
-			bool f = 0, err = 0;
-			for (int i = 0; i < tmp.size(); i++) {       // ÷åêåð íà âàëèäíîñòü êîíñòàíòû
-				if (s[i] == '.') {
-					if (f) {
-						err = 1;
-						break;
-					}
-					f = 1;
-					if (i == 0 || i == tmp.size() - 1) {
-						err = 1;
-						break;
-					}
-					if (!(s[i - 1] >= '0' && s[i - 1] <= '9') ||
-						!(s[i + 1] >= '0' && s[i + 1] <= '9')) {
-						err = 1;
-						break;
-					}
-				}
-			}
-			if (err) {
-				for (int i = 0; i < v.size(); i++) delete v[i];  // ??? ñîçäàíèå "îá¸ðòêè" - êëàññà   YES!!!!!
-				                                                 // õðàíèëêè âåêòîðà óêàçîâ íà òîêåíû,
-				                                                 // êîòîðàÿ áóäåò óäàëÿòüñÿ ñâîèì äåñòðóêòîðîì
 
-			}
-			v.push_back(new TokenConstant(tmp));
-			tmp = "";
-		}
-		else if (s[i] == '_' || (s[i] >= 'a' && s[i] <= 'z') ||
-			(s[i] >= 'A' && s[i] <= 'Z') || (s[i] >= '0' && s[i] <= '9')) {
-			while ((i < s.size()) && (s[i] == '_' ||
-			   (s[i] >= 'a' && s[i] <= 'z') || (s[i] >= 'A' && s[i] <= 'Z') ||
-				(s[i] >= '0' && s[i] <= '9'))) {
-				tmp += s[i];
-				i++;
-			}
-			v.push_back(new TokenVariable(tmp));
-			tmp = "";
+void StringParse(const std::string& s, vector<string>& parts) {
+	for (int i = 0; i < s.size(); i++) {
+		if (s[i] == ' ') continue;
+		if (s[i] == '(') parts.push_back("(");
+		else if (s[i] == ')') parts.push_back(")");
+		else if (s[i] == '+' || s[i] == '-' ||
+			s[i] == '*' || s[i] == '/') {
+			string op = "";
+			op += s[i];
+			parts.push_back(op);
 		}
 		else {
-			for (int i = 0; i < v.size(); i++) delete v[i];
-			throw invalid_argument("Unknown symbol!");
+			string tmp = "";
+			while (i < s.size() && ((s[i] >= '0' && s[i] <= '9') ||
+									 s[i] == '.')) {
+				tmp += s[i];
+				i++;
+			}
+			if (tmp != "") {
+				parts.push_back(tmp);
+				i--;
+				continue;
+			}
+			while (i < s.size() && ((s[i] >= '0' && s[i] <= '9') ||
+				   s[i] == '.' || s[i] == '_' ||
+				  (s[i] >= 'a' && s[i] <= 'z') || (s[i] >= 'A' && s[i] <= 'Z'))) {
+				tmp += s[i];
+				i++;
+			}
+			if (tmp != "") {
+				parts.push_back(tmp);
+				i--;
+			}
 		}
+	}
+}
+
+void TokenParse(const std::string& s, vector<Token*>& tokens) {
+	vector<string> parts;
+	StringParse(s, parts);
+	bool err = 0;
+	for (int i = 0; i < parts.size(); i++) {
+		if (parts[i] == "(")
+			tokens.push_back(new TokenLeftParenthesis(parts[i]));
+		else if (parts[i] == ")")
+			tokens.push_back(new TokenRightParenthesis(parts[i]));
+		else if (parts[i] == "+" || parts[i] == "-" ||
+			parts[i] == "*" || parts[i] == "/") {
+			try { tokens.push_back(new TokenOperation(parts[i])); }
+			catch (...) { err = 1; }
+		}
+		else if (parts[i][0] >= '0' && parts[i][0] <= '9') {
+			try { tokens.push_back(new TokenConstant(parts[i])); }
+			catch (...) { err = 1; }
+		}
+		else {
+			try { tokens.push_back(new TokenVariable(parts[i])); }
+			catch (...) { err = 1; }
+		}
+	}
+	if (err) {
+		for (int i = 0; i < tokens.size(); i++) delete tokens[i];
+		throw invalid_argument("lexically invalid expression");
 	}
 }

@@ -15,13 +15,15 @@ class ArithmeticExpression {
 
 	bool isOperation(Token*) const;
 	bool isOperand(Token*) const;
-	bool correctness(const std::string&) const;
+	bool correctness(const vector<Token*>&) const noexcept;
 	double execute(double, double, TokenOperation*) const;
+	void pushOperation(Token*, TStack<Token*>&);
 public:
 	ArithmeticExpression(const std::string&);
 	double compute() const;
 	const vector<TokenVariable*>& getUniqueOperands();
 	const vector<Token*>& getPostfixForm() const noexcept;
+	~ArithmeticExpression();
 };
 
 #endif

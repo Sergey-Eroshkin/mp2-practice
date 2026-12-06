@@ -21,10 +21,11 @@ struct Token {
 	Token(Token&&) = default;
 	Token& operator=(Token&&) = default;
 	virtual ~Token() = default;
-	virtual std::string get() const = 0;
+	virtual std::string get() const { return data; };
 };
 
-void parse(const string&, vector<Token*>&);
+void TokenParse(const string&, vector<Token*>&);
+void StringParse(const string&, vector<string>&);
 
 inline ostream& operator<<(ostream& os, const Token& t) {
 	os << t.get();
@@ -34,9 +35,11 @@ inline ostream& operator<<(ostream& os, const Token& t) {
 struct TokenVariable : public Token {
 	double value;
 	explicit TokenVariable(const std::string& s) : Token(s), value(0.0) {
+		if (!((s[0] >= 'a' && s[0] <= 'z') || (s[0] >= 'A' && s[0] <= 'Z')
+			|| s[0] == '_'))
+			throw invalid_argument("incorrect name for variable");
 		type = variable;
 	}
-	std::string get() const override { return data; }
 	void Input() {
 		cout << "Insert value of " << data << ": ";
 		cin >> value;
@@ -48,15 +51,19 @@ struct TokenConstant : public Token {
 		type = constant;
 	}
 	explicit TokenConstant(const std::string& s) : Token(s) {
+		if (count(s.begin(), s.end(), '.') > 1 || s[0] == '.' ||
+			s[s.size() - 1] == '.')
+			throw invalid_argument("string can't be interpretated as constant");
 		type = constant;
 	};
-	std::string get() const override { return data; }
 };
 
 struct TokenOperation : public Token {
 	int priority;
 	explicit TokenOperation(const std::string& s) : Token(s) {
 		type = operation;
+		if (s.size() > 1)
+			throw invalid_argument("string is too long for operator");
 		switch (s[0]) {
 		case '+':
 			priority = 1;
@@ -75,7 +82,6 @@ struct TokenOperation : public Token {
 			throw invalid_argument(to_string(data[0]) + "isn't operation!");
 		}
 	}
-	std::string get() const override { return data; }
 	int get_priority() const { return priority; }
 	double execute(double a, double b){
 		switch (data[0]) {
@@ -99,13 +105,11 @@ struct TokenLeftParenthesis : public Token {
 	explicit TokenLeftParenthesis(const std::string& s) : Token(s) {
 		type = leftp;
 	};
-	std::string get() const override { return data; }
 };
 
 struct TokenRightParenthesis : public Token {
 	explicit TokenRightParenthesis(const std::string& s) : Token(s) {
 		type = rightp;
 	};
-	std::string get() const override { return data; }
 };
 #endif

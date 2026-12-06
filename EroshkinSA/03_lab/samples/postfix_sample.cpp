@@ -26,6 +26,6 @@ int main()
         cout << e.what() << endl;
     }*/
     ArithmeticExpression ae("(a1 * b_5 + 0.5) - (a / (12.25 - AA)) - ((a + b) * c)");
-
+    //string s = "(a1 * b_5 + 0.5) - (a / (12.25 - AA)) - ((a + b) * c)";
     return 0;
 }
