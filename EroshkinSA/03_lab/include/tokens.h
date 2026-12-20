@@ -47,10 +47,7 @@ struct TokenVariable : public Token {
 		type = variable;
 	}
 
-	void Input() {
-		cout << "Insert value of " << data << ": ";
-		cin >> value;
-	}
+
 };
 
 struct TokenConstant : public Token {
@@ -90,21 +87,6 @@ struct TokenOperation : public Token {
 		}
 	}
 	int get_priority() const { return priority; }
-	double execute(double a, double b){
-		switch (data[0]) {
-		case '+':
-			return a + b;
-		case '-':
-			return a - b;
-		case '*':
-			return a * b;
-		case '/':
-			if (b == 0.0) throw invalid_argument("Division by zero");
-			else return a / b;
-		default:
-			throw invalid_argument(data[0] + "isn't operation!");
-		}
-	}
 };
 
 
