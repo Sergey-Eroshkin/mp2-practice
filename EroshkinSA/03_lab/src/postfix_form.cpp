@@ -131,7 +131,7 @@ double ArithmeticExpression::compute(vector<TokenVariable*>& values) const {
 
 const string ArithmeticExpression::getPostfixForm() const noexcept {
 	string s = "";
-	for (int i = 0; i < postfix_form.size(); i++) s += postfix_form[i]->data;
+	for (int i = 0; i < postfix_form.size(); i++) s += postfix_form[i]->data + ' ';
 	return s;                                           
 }
 
