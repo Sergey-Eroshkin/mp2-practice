@@ -7,6 +7,11 @@ using namespace std;
 void StringParse(const std::string& s, vector<string>& parts) {
 	for (int i = 0; i < s.size(); i++) {
 		if (s[i] == ' ') continue;
+		if (s[i] != '(' && s[i] != ')' && s[i] != '_' && s[i] != '+' &&
+			s[i] != '-' && s[i] != '*' && s[i] != '/' && s[i] != '.' &&
+			!(s[i] >= 'a' && s[i] <= 'z') && !(s[i] >= 'A' && s[i] <= 'Z') &&
+			!(s[i] >= '0' && s[i] <= '9'))
+			throw invalid_argument("Incorrect symbol");
 		if (s[i] == '(') parts.push_back("(");
 		else if (s[i] == ')') parts.push_back(")");
 		else if (s[i] == '+' || s[i] == '-' ||
@@ -36,6 +41,7 @@ void StringParse(const std::string& s, vector<string>& parts) {
 			if (tmp != "") {
 				parts.push_back(tmp);
 				i--;
+				continue;
 			}
 		}
 	}
