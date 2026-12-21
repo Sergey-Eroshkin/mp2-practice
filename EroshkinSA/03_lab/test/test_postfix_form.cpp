@@ -68,31 +68,31 @@ TEST(ArithmeticExpression, can_get_postfix_form) {
 }
 TEST(ArithmeticExpression, correct_postfix_form_on_simple_expression) {
 	ArithmeticExpression ae("a - b");             // Better: string == string OR smth with vector<Token*>?
-	EXPECT_EQ(ae.getPostfixForm(), "ab-");
+	EXPECT_EQ(ae.getPostfixForm(), "a b - ");
 }
 TEST(ArithmeticExpression, correct_postfix_form_on_expression_with_brackets) {
 	ArithmeticExpression ae("(a - b) + (c / d)");
-	EXPECT_EQ(ae.getPostfixForm(), "ab-cd/+");
+	EXPECT_EQ(ae.getPostfixForm(), "a b - c d / + ");
 }
 
 TEST(ArithmeticExpression, correct_postfix_form_on_expression_with_unary_minus_in_the_beggining) {
 	ArithmeticExpression ae("-a - b");
-	EXPECT_EQ(ae.getPostfixForm(), "a-b-");
+	EXPECT_EQ(ae.getPostfixForm(), "a - b - ");
 }
 
 TEST(ArithmeticExpression, correct_postfix_form_on_expression_with_unary_minus_in_the_middle) {
 	ArithmeticExpression ae("a + b / (-c * d)");
-	EXPECT_EQ(ae.getPostfixForm(), "ab0cd*-/+");
+	EXPECT_EQ(ae.getPostfixForm(), "a b 0 c d * - / + ");
 }
 
 TEST(ArithmeticExpression, correct_postfix_form_multiplication_early_then_addition) {
 	ArithmeticExpression ae("a + b * c");
-	EXPECT_EQ(ae.getPostfixForm(), "abc*+");
+	EXPECT_EQ(ae.getPostfixForm(), "a b c * + ");
 }
 
 TEST(ArithmeticExpression, correct_postfix_form_of_complicated_expression) {
 	ArithmeticExpression ae("(a1 * b_5 + 0.5) - (a / (12.25 - AA)) - ((a + b) * c)");
-	EXPECT_EQ(ae.getPostfixForm(), "a1b_5*0.5+a12.25AA-/-ab+c*-");
+	EXPECT_EQ(ae.getPostfixForm(), "a1 b_5 * 0.5 + a 12.25 AA - / - a b + c * - ");
 }
 
 TEST(ArithmeticExpression, can_get_unique_operands) {

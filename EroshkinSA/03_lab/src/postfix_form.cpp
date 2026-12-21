@@ -23,15 +23,18 @@ const noexcept {
 	if (isOperation(tokens[0]) && tokens[0]->data != "-") return false;
 	if (isOperation(tokens[tokens.size() - 1])) return false;
 	for (int i = 0; i < tokens.size() - 1; i++) {
-		if (tokens[i]->type == rightp && tokens[i + 1]->type == leftp) return false;
+		if (tokens[i]->type == rightp && tokens[i + 1]->type == leftp)
+			return false;
 		if (isOperand(tokens[i]) && tokens[i + 1]->type == leftp) return false;
-		if (tokens[i]->type == rightp && isOperand(tokens[i + 1])) return false;
+		if (tokens[i]->type == rightp && isOperand(tokens[i + 1]))
+			return false;
 		if (isOperation(tokens[i]) && isOperation(tokens[i + 1])) return false;
 		if (tokens[i]->type == leftp &&
-			(isOperation(tokens[i + 1]) && tokens[i + 1]->data != "-" || tokens[i + 1]->type == rightp))
-			return false;
+			(isOperation(tokens[i + 1]) && tokens[i + 1]->data != "-"
+				|| tokens[i + 1]->type == rightp)) return false;
 		if (isOperand(tokens[i]) && isOperand(tokens[i + 1])) return false;
-		if (isOperation(tokens[i]) && tokens[i + 1]->type == rightp) return false;
+		if (isOperation(tokens[i]) && tokens[i + 1]->type == rightp)
+			return false;
 	}
 	return true;
 }
@@ -131,7 +134,8 @@ double ArithmeticExpression::compute(vector<TokenVariable*>& values) const {
 
 const string ArithmeticExpression::getPostfixForm() const noexcept {
 	string s = "";
-	for (int i = 0; i < postfix_form.size(); i++) s += postfix_form[i]->data + ' ';
+	for (int i = 0; i < postfix_form.size(); i++)
+		s += postfix_form[i]->data + ' ';
 	return s;                                           
 }
 
